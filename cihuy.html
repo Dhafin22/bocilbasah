@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Premium Giveaway</title>
+  <style>
+    :root{
+      --bg:#0F172A;
+      --bg2:#1E293B;
+      --text:#F8FAFC;
+      --muted:rgba(248,250,252,.72);
+      --gold:#F59E0B;
+      --gold2:#ffd77a;
+      --line:rgba(255,255,255,.12);
+      --shadow:0 24px 80px rgba(0,0,0,.45);
+      --shadow2:0 14px 30px rgba(0,0,0,.25);
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    html,body{ width:100%; height:100%; }
+    body{
+      min-height:100svh;
+      overflow:hidden;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top, rgba(245,158,11,.18), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(59,130,246,.16), transparent 24%),
+        linear-gradient(135deg, #020617 0%, #0F172A 42%, #1E293B 100%);
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    .bg-grid{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.45;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+      background-size:30px 30px;
+      mask-image:radial-gradient(circle at center, black 40%, transparent 100%);
+    }
+
+    .orb{
+      position:fixed;
+      width:320px;
+      height:320px;
+      border-radius:50%;
+      filter:blur(30px);
+      opacity:.38;
+      pointer-events:none;
+      animation:float 10s ease-in-out infinite;
+    }
+    .orb.one{
+      top:-90px;
+      left:-110px;
+      background:rgba(245,158,11,.28);
+    }
+    .orb.two{
+      right:-120px;
+      bottom:-120px;
+      background:rgba(96,165,250,.18);
+      animation-delay:-4s;
+    }
+
+    #confettiCanvas{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:50;
+    }
+
+    .screen{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:18px;
+    }
+
+    .glass{
+      background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(18px);
+      -webkit-backdrop-filter:blur(18px);
+    }
+
+    .card{
+      width:min(100%, 560px);
+      border-radius:28px;
+      padding:22px 18px 18px;
+      text-align:center;
+      animation:enter .7s ease both;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      font-size:.82rem;
+      font-weight:800;
+      color:#fff;
+      background:linear-gradient(135deg, rgba(245,158,11,.98), rgba(255,215,122,.84));
+      box-shadow:0 12px 24px rgba(245,158,11,.2);
+      margin-bottom:14px;
+    }
+
+    h1{
+      font-size:clamp(2rem, 6vw, 3.2rem);
+      line-height:1.05;
+      letter-spacing:-.03em;
+      margin-bottom:10px;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      line-height:1.65;
+      font-size:1rem;
+      max-width:36ch;
+      margin:0 auto;
+    }
+
+    .micro{
+      margin-top:10px;
+      color:var(--gold2);
+      font-size:.92rem;
+      font-weight:700;
+    }
+
+    .stage{
+      margin-top:22px;
+      display:grid;
+      gap:14px;
+    }
+
+    .prestep{
+      border-radius:22px;
+      padding:14px;
+      background:rgba(15,23,42,.35);
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    .prestep-title{
+      font-size:.86rem;
+      color:rgba(248,250,252,.75);
+      margin-bottom:10px;
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+
+    .choices{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:10px;
+    }
+
+    .choice{
+      border:none;
+      border-radius:18px;
+      padding:12px 10px;
+      color:var(--text);
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:var(--shadow2);
+      cursor:pointer;
+      transition:transform .2s ease, background .2s ease, border-color .2s ease;
+      min-height:70px;
+      touch-action:manipulation;
+    }
+
+    .choice .emoji{
+      display:block;
+      font-size:1.3rem;
+      margin-bottom:6px;
+    }
+
+    .choice .label{
+      font-size:.85rem;
+      font-weight:800;
+      opacity:.9;
+    }
+
+    .choice.active{
+      background:linear-gradient(180deg, rgba(245,158,11,.22), rgba(255,255,255,.05));
+      border-color:rgba(245,158,11,.42);
+      transform:translateY(-2px);
+    }
+
+    .enter-btn{
+      width:100%;
+      border:none;
+      border-radius:18px;
+      padding:14px 16px;
+      font-size:1rem;
+      font-weight:800;
+      color:#111827;
+      background:linear-gradient(135deg, var(--gold), var(--gold2));
+      box-shadow:0 16px 36px rgba(245,158,11,.24);
+      cursor:pointer;
+      transition:transform .2s ease, filter .2s ease, opacity .2s ease;
+      touch-action:manipulation;
+    }
+
+    .enter-btn:active,
+    .choice:active,
+    .gift-box:active{
+      transform:scale(.98);
+    }
+
+    .enter-btn:hover,
+    .choice:hover{
+      filter:brightness(1.02);
+    }
+
+    .hint{
+      font-size:.84rem;
+      color:rgba(248,250,252,.68);
+      margin-top:10px;
+      line-height:1.5;
+    }
+
+    .gift-area{
+      display:none;
+      margin-top:18px;
+    }
+
+    .gift-area.show{
+      display:block;
+      animation:enter .6s ease both;
+    }
+
+    .boxes{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:12px;
+      margin-top:10px;
+    }
+
+    .gift-box{
+      position:relative;
+      min-height:132px;
+      border:none;
+      border-radius:22px;
+      cursor:pointer;
+      color:var(--text);
+      background:
+        linear-gradient(180deg, rgba(245,158,11,.20), rgba(30,41,59,.96)),
+        linear-gradient(135deg, #334155, #1e293b);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.16),
+        0 16px 36px rgba(0,0,0,.28);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding:12px 10px 14px;
+      transition:transform .22s ease, box-shadow .22s ease, opacity .2s ease, filter .2s ease;
+      animation:bounce 2.8s ease-in-out infinite;
+      touch-action:manipulation;
+      overflow:hidden;
+    }
+
+    .gift-box:nth-child(2){ animation-delay:-.6s; }
+    .gift-box:nth-child(3){ animation-delay:-1.2s; }
+
+    .gift-box::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), transparent 28%, transparent 72%, rgba(255,255,255,.10));
+      opacity:.55;
+      pointer-events:none;
+    }
+
+    .gift-box::after{
+      content:"";
+      position:absolute;
+      inset:auto 12px 10px;
+      height:16px;
+      border-radius:999px;
+      background:rgba(245,158,11,.18);
+      filter:blur(10px);
+      opacity:0;
+      transition:opacity .2s ease;
+    }
+
+    .gift-box:hover{
+      transform:translateY(-4px) scale(1.01);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.16),
+        0 18px 44px rgba(0,0,0,.32),
+        0 0 0 1px rgba(245,158,11,.16);
+    }
+
+    .gift-box:hover::after{ opacity:1; }
+
+    .ribbon{
+      position:absolute;
+      top:0;
+      left:50%;
+      width:18px;
+      height:100%;
+      transform:translateX(-50%);
+      background:linear-gradient(180deg, rgba(245,158,11,.98), rgba(255,215,122,.86));
+      border-radius:999px;
+      box-shadow:0 0 18px rgba(245,158,11,.55);
+    }
+
+    .ribbon::after{
+      content:"";
+      position:absolute;
+      top:16px;
+      left:50%;
+      width:72px;
+      height:18px;
+      transform:translateX(-50%);
+      background:linear-gradient(90deg, rgba(245,158,11,.98), rgba(255,215,122,.86));
+      border-radius:999px;
+      box-shadow:0 0 18px rgba(245,158,11,.42);
+    }
+
+    .gift-icon{
+      position:relative;
+      z-index:1;
+      font-size:2.2rem;
+      text-shadow:0 0 22px rgba(245,158,11,.35);
+    }
+
+    .gift-label{
+      position:relative;
+      z-index:1;
+      font-size:.95rem;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .glow{
+      position:absolute;
+      inset:-8px;
+      border-radius:28px;
+      background:radial-gradient(circle at center, rgba(245,158,11,.26), transparent 62%);
+      opacity:0;
+      filter:blur(10px);
+      transition:opacity .2s ease;
+      pointer-events:none;
+    }
+
+    .gift-box:hover .glow{
+      opacity:1;
+    }
+
+    .gift-box.open{
+      animation:none;
+      transform:scale(.98) rotateY(180deg);
+      filter:saturate(1.06);
+      box-shadow:
+        0 0 0 1px rgba(245,158,11,.25),
+        0 0 34px rgba(245,158,11,.18),
+        0 28px 54px rgba(0,0,0,.36);
+    }
+
+    .gift-box.open::after{
+      content:"";
+      position:absolute;
+      inset:-10px;
+      border-radius:30px;
+      background:radial-gradient(circle at center, rgba(245,158,11,.55), transparent 64%);
+      animation:burst .9s ease-out both;
+    }
+
+    .gift-box.locked{
+      opacity:.34;
+      pointer-events:none;
+      filter:grayscale(.15);
+    }
+
+    .locked-note{
+      margin-top:12px;
+      color:rgba(248,250,252,.7);
+      font-size:.84rem;
+      line-height:1.5;
+    }
+
+    .popup{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:18px;
+      background:rgba(2,6,23,.65);
+      backdrop-filter:blur(8px);
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .28s ease, visibility .28s ease;
+      z-index:60;
+    }
+
+    .popup.show{
+      opacity:1;
+      visibility:visible;
+    }
+
+    .popup-card{
+      width:min(100%, 360px);
+      border-radius:28px;
+      padding:22px 18px 20px;
+      text-align:center;
+      transform:scale(.86);
+      animation:pop .34s ease forwards;
+    }
+
+    .popup-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(245,158,11,.14);
+      color:var(--gold2);
+      font-size:.82rem;
+      font-weight:800;
+      margin-bottom:12px;
+    }
+
+    .popup-card h2{
+      font-size:1.5rem;
+      line-height:1.2;
+      margin-bottom:8px;
+    }
+
+    #rewardText{
+      font-size:1.2rem;
+      font-weight:900;
+      color:var(--gold2);
+      margin-bottom:8px;
+    }
+
+    .popup-note{
+      font-size:.92rem;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .footer{
+      position:fixed;
+      left:50%;
+      bottom:12px;
+      transform:translateX(-50%);
+      text-align:center;
+      font-size:.84rem;
+      color:rgba(248,250,252,.72);
+      padding:0 16px;
+      z-index:5;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    @keyframes enter{
+      from{ opacity:0; transform:translateY(18px) scale(.98); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+    @keyframes pop{
+      to{ transform:scale(1); }
+    }
+    @keyframes bounce{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-8px); }
+    }
+    @keyframes float{
+      0%,100%{ transform:translate3d(0,0,0) scale(1); }
+      50%{ transform:translate3d(0,18px,0) scale(1.05); }
+    }
+    @keyframes burst{
+      0%{ opacity:.9; transform:scale(.6); }
+      100%{ opacity:0; transform:scale(1.6); }
+    }
+
+    @media (max-width: 420px){
+      .card{
+        padding:20px 14px 16px;
+        border-radius:24px;
+      }
+      .choices, .boxes{
+        gap:10px;
+      }
+      .gift-box{
+        min-height:120px;
+        border-radius:20px;
+      }
+      .choice{
+        min-height:66px;
+        padding:10px 8px;
+      }
+      .gift-label{
+        font-size:.88rem;
+      }
+      .subtitle{
+        font-size:.97rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <main class="screen">
+    <section class="card glass" id="introCard">
+      <div class="badge">Premium Giveaway ✨</div>
+      <h1>🎉 Selamat! 🎉</h1>
+      <p class="subtitle">
+        Kamu berhasil membuka giveaway ini. Sebelum hadiah muncul, pilih dulu suasana hadiahmu lalu lanjut ke kotak misteri.
+      </p>
+      <p class="micro">Hadiah spesial untuk juara hari ini ❤️</p>
+
+      <div class="stage">
+        <div class="prestep">
+          <div class="prestep-title">Pilih mode pembuka</div>
+          <div class="choices" id="modes">
+            <button class="choice active" type="button" data-mode="gold">
+              <span class="emoji">✨</span>
+              <span class="label">Mewah</span>
+            </button>
+            <button class="choice" type="button" data-mode="soft">
+              <span class="emoji">🌙</span>
+              <span class="label">Tenang</span>
+            </button>
+            <button class="choice" type="button" data-mode="hype">
+              <span class="emoji">🔥</span>
+              <span class="label">Hype</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="enter-btn" id="enterBtn" type="button">Masuk Giveaway</button>
+        <div class="hint">
+          Setelah masuk, pilih satu kotak hadiah saja. Kotak lain akan terkunci otomatis.
+        </div>
+      </div>
+
+      <div class="gift-area" id="giftArea">
+        <div class="boxes">
+          <button class="gift-box" type="button" data-box="0" aria-label="Kotak hadiah 1">
+            <span class="ribbon"></span>
+            <span class="gift-icon">🎁</span>
+            <span class="gift-label">Kotak 1</span>
+            <span class="glow"></span>
+          </button>
+
+          <button class="gift-box" type="button" data-box="1" aria-label="Kotak hadiah 2">
+            <span class="ribbon"></span>
+            <span class="gift-icon">🎁</span>
+            <span class="gift-label">Kotak 2</span>
+            <span class="glow"></span>
+          </button>
+
+          <button class="gift-box" type="button" data-box="2" aria-label="Kotak hadiah 3">
+            <span class="ribbon"></span>
+            <span class="gift-icon">🎁</span>
+            <span class="gift-label">Kotak 3</span>
+            <span class="glow"></span>
+          </button>
+        </div>
+
+        <div class="locked-note">Pilih satu kotak untuk membuka hadiah. Sisanya akan terkunci setelah kamu klik.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="popup" id="popup" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="popup-card glass">
+      <div class="popup-badge">Hadiah ditemukan</div>
+      <h2>🎉 Selamat! 🎉</h2>
+      <p id="rewardText">Kamu mendapatkan hadiah spesial</p>
+      <div class="popup-note">Sedang mengarahkan ke hadiah yang kamu dapatkan...</div>
+    </div>
+  </div>
+
+  <div class="footer">Dibuat khusus untuk giveaway yang nyaman dipakai di HP ✨</div>
+
+  <script>
+    (() => {
+      const rewards = [
+        { label: "Rp40.000", url: "https://app.gopay.co.id/NF8p/iny40eum" },
+        { label: "Rp50.000", url: "https://app.gopay.co.id/NF8p/f6i5ubzi" },
+        { label: "Rp60.000", url: "https://app.gopay.co.id/NF8p/yj46lv87" }
+      ];
+
+      const introCard = document.getElementById("introCard");
+      const enterBtn = document.getElementById("enterBtn");
+      const giftArea = document.getElementById("giftArea");
+      const popup = document.getElementById("popup");
+      const rewardText = document.getElementById("rewardText");
+      const modeButtons = [...document.querySelectorAll(".choice")];
+      const boxes = [...document.querySelectorAll(".gift-box")];
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let selectedMode = "gold";
+      let hasChosen = false;
+      let confettiRAF = null;
+      let pieces = [];
+
+      const shuffledRewards = shuffle([...rewards]);
+
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+
+      modeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          modeButtons.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedMode = btn.dataset.mode;
+          playTickSound(220, 0.06);
+        });
+      });
+
+      enterBtn.addEventListener("click", () => {
+        playTickSound(330, 0.08);
+        introCard.querySelector(".stage").classList.add("hidden");
+        giftArea.classList.add("show");
+        introCard.querySelector(".subtitle").textContent =
+          selectedMode === "soft"
+            ? "Mode tenang aktif. Pilih satu kotak hadiah misteri dan rasakan buka hadiah yang lembut."
+            : selectedMode === "hype"
+              ? "Mode hype aktif. Pilih satu kotak hadiah misteri dan rasakan momen yang lebih seru."
+              : "Mode mewah aktif. Pilih satu kotak hadiah misteri dan lihat hadiah premium-mu.";
+      });
+
+      boxes.forEach((box, index) => {
+        box.addEventListener("click", () => chooseBox(box, index));
+      });
+
+      function chooseBox(box, index) {
+        if (hasChosen) return;
+        hasChosen = true;
+
+        const reward = shuffledRewards[index];
+        if (!reward) return;
+
+        box.classList.add("open");
+        boxes.forEach(other => {
+          if (other !== box) other.classList.add("locked");
+        });
+
+        playOpenSound();
+        launchConfetti();
+
+        setTimeout(() => {
+          rewardText.textContent = `Kamu mendapatkan hadiah ${reward.label}`;
+          popup.classList.add("show");
+          popup.setAttribute("aria-hidden", "false");
+        }, 350);
+
+        setTimeout(() => {
+          window.location.href = reward.url;
+        }, 2000);
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth * devicePixelRatio;
+        canvas.height = window.innerHeight * devicePixelRatio;
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      }
+
+      function launchConfetti() {
+        const total = 130;
+        const colors = ["#F8FAFC", "#F59E0B", "#FFD77A", "#93C5FD"];
+        pieces = Array.from({ length: total }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * window.innerHeight * 0.3,
+          w: 5 + Math.random() * 5,
+          h: 8 + Math.random() * 8,
+          vx: -2 + Math.random() * 4,
+          vy: 3 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vr: -0.2 + Math.random() * 0.4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 95 + Math.random() * 35
+        }));
+        cancelAnimationFrame(confettiRAF);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(piece => {
+          piece.life -= 1;
+          piece.x += piece.vx;
+          piece.y += piece.vy;
+          piece.rot += piece.vr;
+          piece.vy += 0.03;
+
+          ctx.save();
+          ctx.translate(piece.x, piece.y);
+          ctx.rotate(piece.rot);
+          ctx.globalAlpha = Math.max(piece.life / 130, 0);
+          ctx.fillStyle = piece.color;
+          ctx.fillRect(-piece.w / 2, -piece.h / 2, piece.w, piece.h);
+          ctx.restore();
+        });
+
+        pieces = pieces.filter(piece => piece.life > 0 && piece.y < window.innerHeight + 50);
+
+        if (pieces.length > 0) {
+          confettiRAF = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      function playOpenSound() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const audioCtx = new AudioCtx();
+
+          const now = audioCtx.currentTime;
+          const notes = [392, 494, 659, 784];
+
+          notes.forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            gain.gain.value = 0.0001;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const t = now + i * 0.08;
+            gain.gain.exponentialRampToValueAtTime(0.08, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+            osc.start(t);
+            osc.stop(t + 0.18);
+            osc.onended = () => audioCtx.close().catch(() => {});
+          });
+        } catch (_) {}
+      }
+
+      function playTickSound(freq, duration) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const audioCtx = new AudioCtx();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.0001;
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          const now = audioCtx.currentTime;
+          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+          osc.onended = () => audioCtx.close().catch(() => {});
+        } catch (_) {}
+      }
+    })();
+  </script>
+</body>
+</html>
